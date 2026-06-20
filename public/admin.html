@@ -1,129 +1,192 @@
-﻿<!DOCTYPE html>
-<html lang="en" data-page="admin">
+﻿<!doctype html>
+<html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Queue Admin</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartQueue • Admin</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body class="admin-page">
 
-  <nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-      <span class="navbar-brand mb-0 h1">
-        Smart Queue Admin Dashboard
-      </span>
-      <a href="index.html" class="btn btn-outline-light">
-        Customer Page
-      </a>
-    </div>
-  </nav>
+  <div class="d-flex">
+    <aside class="sidebar glass p-3 d-flex flex-column" role="navigation" aria-label="Sidebar">
+      <div class="mb-4 d-flex align-items-center gap-2">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <div>
+          <div class="fw-bold">SmartQueue</div>
+          <div class="small text-muted">Admin</div>
+        </div>
+      </div>
 
-  <div class="container mt-5">
+      <ul class="nav nav-pills flex-column gap-1 mb-3" role="menu">
+        <li class="nav-item"><a class="nav-link active" href="admin.html" role="menuitem"><i
+              class="fa-solid fa-chart-simple me-2" aria-hidden="true"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="queue.html" role="menuitem"><i
+              class="fa-solid fa-list-check me-2" aria-hidden="true"></i>Queue</a></li>
+        <li class="nav-item"><a class="nav-link" href="history.html" role="menuitem"><i
+              class="fa-solid fa-clock-rotate-left me-2" aria-hidden="true"></i>History</a></li>
+        <li class="nav-item"><a class="nav-link" href="settings.html" role="menuitem"><i class="fa-solid fa-gear me-2"
+              aria-hidden="true"></i>Settings</a></li>
+      </ul>
 
-    <div class="row">
+      <div class="mt-auto">
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="dark-toggle" aria-label="Toggle dark mode">
+          <label class="form-check-label small" for="dark-toggle">Dark Mode</label>
+        </div>
+        <div class="small text-muted">Logged in as <strong>Admin</strong></div>
+      </div>
+    </aside>
 
-      <div class="col-md-4">
-        <div class="card shadow">
-          <div class="card-body text-center">
+    <main class="flex-fill p-4" role="main">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Dashboard</h3>
+        <div class="d-flex gap-2 align-items-center">
+          <div id="admin-live-clock" class="text-muted small" aria-live="polite"></div>
+          <button id="export-btn" class="btn btn-outline-light btn-sm"><i class="fa-solid fa-file-export me-2"
+              aria-hidden="true"></i>Export CSV</button>
+        </div>
+      </div>
 
-            <h5>Current Serving</h5>
-
-            <h1 id="currentToken" class="text-primary">
-              No token yet
-            </h1>
-
+      <div class="row g-3 mb-3">
+        <div class="col-md-3">
+          <div class="card glass p-3 h-100">
+            <div class="small text-muted">Current Token</div>
+            <div id="admin-current-token" class="h3 mt-2">--</div>
+            <div class="small text-muted mt-2">Counter</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card glass p-3 h-100">
+            <div class="small text-muted">Waiting Queue</div>
+            <div id="admin-waiting" class="h3 mt-2">0</div>
+            <div class="small text-muted mt-2">Customers waiting</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card glass p-3 h-100">
+            <div class="small text-muted">Total Today</div>
+            <div id="admin-total" class="h3 mt-2">0</div>
+            <div class="small text-muted mt-2">Tokens issued</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card glass p-3 h-100">
+            <div class="small text-muted">ESP32 Connection</div>
+            <div id="esp32-status" class="h5 mt-2">Waiting</div>
+            <div class="small text-muted mt-2">Hardware status</div>
           </div>
         </div>
       </div>
 
-      <div class="col-md-4">
-        <div class="card shadow">
-          <div class="card-body text-center">
+      <div class="d-flex gap-2 mb-3">
+        <button id="admin-generate" class="btn btn-primary btn-lg shadow"><i class="fa-solid fa-ticket-simple me-2"
+            aria-hidden="true"></i>Generate</button>
+        <button id="admin-next" class="btn btn-outline-light btn-lg shadow"><i class="fa-solid fa-forward-step me-2"
+            aria-hidden="true"></i>Next</button>
+        <button id="admin-reset" class="btn btn-danger btn-lg shadow"><i class="fa-solid fa-trash me-2"
+            aria-hidden="true"></i>Reset</button>
+        <input id="token-search" class="form-control ms-auto w-25" placeholder="Search token # or name"
+          aria-label="Search tokens">
+      </div>
 
-            <h5>Waiting Count</h5>
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card glass p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="mb-0">Activity Timeline</h6>
+              <div class="small text-muted">Live</div>
+            </div>
+            <ul id="activity-timeline" class="timeline list-unstyled mb-0" aria-live="polite">
+              <li class="small text-muted">No activity yet</li>
+            </ul>
+          </div>
 
-            <h1 id="waitingCount" class="text-success">
-              0
-            </h1>
-
+          <div class="card glass p-3 mb-3">
+            <h6>Queue Table</h6>
+            <div class="table-responsive">
+              <table class="table table-borderless align-middle mb-0">
+                <thead>
+                  <tr class="text-muted small">
+                    <th>Token</th>
+                    <th>Issued</th>
+                    <th>Status</th>
+                    <th>Counter</th>
+                  </tr>
+                </thead>
+                <tbody id="queue-table">
+                  <tr>
+                    <td colspan="4" class="small text-muted">No customers in queue</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="col-md-4">
-        <div class="card shadow">
-          <div class="card-body text-center">
-
-            <h5>Total Tokens</h5>
-
-            <h1 id="totalTokens" class="text-danger">
-              0
-            </h1>
-
+        <div class="col-lg-4">
+          <div class="card glass p-3 mb-3">
+            <h6 class="mb-3">Charts</h6>
+            <canvas id="adminChart" height="200" aria-hidden="true"></canvas>
           </div>
+
+          <div class="card glass p-3 mb-3">
+            <h6 class="mb-3">Quick Actions</h6>
+            <div class="d-grid gap-2">
+              <button id="quick-export" class="btn btn-outline-light"><i class="fa-solid fa-file-csv me-2"
+                  aria-hidden="true"></i>Export Today's Report</button>
+              <button id="toggle-sound" class="btn btn-outline-light"><i class="fa-solid fa-bell me-2"
+                  aria-hidden="true"></i>Toggle Sounds</button>
+            </div>
+          </div>
+
         </div>
       </div>
 
-    </div>
-
-    <div class="row mt-4">
-
-      <div class="col-md-4">
-        <button id="generateToken" class="btn btn-success w-100">
-          Generate Token
-        </button>
-      </div>
-
-      <div class="col-md-4">
-        <button id="nextToken" class="btn btn-primary w-100">
-          Next Token
-        </button>
-      </div>
-
-      <div class="col-md-4">
-        <button id="resetQueue" class="btn btn-danger w-100">
-          Reset Queue
-        </button>
-      </div>
-
-    </div>
-
-    <div class="card shadow mt-4">
-
-      <div class="card-header">
-        Waiting Queue
-      </div>
-
-      <div class="card-body">
-
-        <div id="queueList">
-          No waiting tokens
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
-  <div class="toast-container position-fixed bottom-0 end-0 p-3">
-    <div id="toastMessage" class="toast">
-      <div id="toastText" class="toast-body">
-      </div>
-    </div>
+      <footer class="mt-4 small text-muted text-center">© <span id="footer-year"></span> SmartQueue</footer>
+    </main>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="js/script.js"></script>
 
-  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('footer-year') && (document.getElementById('footer-year').textContent = new Date().getFullYear());
+      // live clock
+      const lc = document.getElementById('admin-live-clock');
+      function tick() { if (lc) lc.textContent = new Date().toLocaleTimeString(); }
+      tick(); setInterval(tick, 1000);
 
+      // Toggle sound quick button
+      const toggleSound = document.getElementById('toggle-sound');
+      toggleSound?.addEventListener('click', () => {
+        const s = window.SmartQueue && window.SmartQueue.settings;
+        if (s) { s.sounds = !s.sounds; localStorage.setItem('sq_settings_v1', JSON.stringify(s)); window.SmartQueue.showToast('Sounds', s.sounds ? 'Enabled' : 'Disabled', 'info'); }
+      });
+
+      // Search tokens live filter
+      const tokenSearch = document.getElementById('token-search');
+      tokenSearch?.addEventListener('input', (e) => {
+        const q = (e.target.value || '').toLowerCase();
+        document.querySelectorAll('#queue-table tbody tr').forEach(row => {
+          row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+      });
+
+    });
+  </script>
 </body>
 
 </html>

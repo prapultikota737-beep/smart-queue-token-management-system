@@ -1,122 +1,185 @@
-﻿<!DOCTYPE html>
-<html lang="en" data-page="customer">
+﻿<!doctype html>
+<html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Queue System</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartQueue • Home</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
 </head>
 
-<body>
+<body class="home-page">
 
-  <nav class="navbar navbar-dark bg-primary">
-    <div class="container">
-      <span class="navbar-brand">
-        Smart Queue Token Management System
-      </span>
+  <div id="animated-bg" aria-hidden="true"></div>
 
-      <a href="admin.html" class="btn btn-light">
-        Admin Dashboard
+  <nav class="navbar navbar-expand-lg navbar-dark bg-transparent position-fixed w-100 z-top"
+    style="backdrop-filter: blur(8px);">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <span class="fw-bold">SmartQueue</span>
       </a>
+      <div class="ms-auto d-flex gap-3 align-items-center">
+        <div id="live-clock" class="text-muted small" aria-live="polite"></div>
+        <a class="btn btn-sm btn-outline-light" href="admin.html"><i class="fa-solid fa-gear me-2"
+            aria-hidden="true"></i>Admin</a>
+        <a class="btn btn-sm btn-outline-light" href="display.html" target="_blank" rel="noopener"><i
+            class="fa-solid fa-tv me-2" aria-hidden="true"></i>Display</a>
+      </div>
     </div>
   </nav>
 
-  <div class="container mt-5">
+  <main class="container py-5 pt-lg-7" role="main">
+    <section class="row align-items-center gy-4">
+      <div class="col-lg-6" data-aos="fade-up">
+        <div class="card glass p-4 shadow-lg" role="region" aria-label="Now serving">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h1 class="display-6 fw-bold mb-1">SmartQueue</h1>
+              <p class="mb-0 text-muted">Modern queue management for clinics and services.</p>
+            </div>
+            <div class="text-end">
+              <div class="badge esp32-badge" id="esp32-status">ESP32: Waiting</div>
+              <div class="text-muted small mt-2">Today • <span id="live-date" aria-hidden="true"></span></div>
+            </div>
+          </div>
 
-    <div class="text-center mb-4">
-      <h1>Customer Dashboard</h1>
-      <p>Generate a token and wait for your turn.</p>
-    </div>
+          <hr class="mt-3">
 
-    <div class="row">
+          <div class="row g-3 mt-1">
+            <div class="col-12">
+              <div class="token-card d-flex align-items-center justify-content-between p-3 rounded-3"
+                aria-live="polite">
+                <div>
+                  <div class="small text-muted">Now Serving</div>
+                  <div id="current-token" class="h1 mb-0">--</div>
+                </div>
+                <div class="text-end">
+                  <div class="small text-muted">Waiting</div>
+                  <div id="waiting-count" class="h3 mb-0">0</div>
+                </div>
+              </div>
+            </div>
 
-      <div class="col-md-4 mb-3">
-        <div class="card shadow">
-          <div class="card-body text-center">
+            <div class="col-md-6">
+              <div class="glass p-3 rounded-3">
+                <div class="small text-muted">Estimated Wait</div>
+                <div id="estimated-wait" class="h4 mt-1">-- min</div>
+              </div>
+            </div>
 
-            <h5>Current Serving</h5>
+            <div class="col-md-6 d-flex flex-column gap-2">
+              <button id="generate-btn" class="btn btn-primary btn-lg shadow-lg w-100 ripple"
+                aria-label="Generate token">
+                <i class="fa-solid fa-ticket-simple me-2" aria-hidden="true"></i>Generate Token
+              </button>
+              <div class="d-flex gap-2">
+                <a id="open-display" class="btn btn-outline-light btn-sm w-100" href="display.html" target="_blank"
+                  rel="noopener"><i class="fa-solid fa-display me-2" aria-hidden="true"></i>Open Display</a>
+                <a class="btn btn-outline-light btn-sm w-100" href="queue.html"><i class="fa-solid fa-list me-2"
+                    aria-hidden="true"></i>Queue</a>
+              </div>
+            </div>
 
-            <h1 id="currentToken" class="text-primary">
-              No token yet
-            </h1>
-
+            <div class="col-12">
+              <div class="progress glass" style="height:14px;">
+                <div id="queue-progress" class="progress-bar progress-bar-animated bg-gradient" role="progressbar"
+                  aria-valuemin="0" aria-valuemax="100" style="width: 0%"></div>
+              </div>
+              <div class="small text-muted mt-2">Queue progress</div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="col-md-4 mb-3">
-        <div class="card shadow">
-          <div class="card-body text-center">
+      <div class="col-lg-6" data-aos="fade-left">
+        <div class="card glass p-4 shadow-lg">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Recent Tokens</h5>
+            <div class="small text-muted">Live <i class="fa-solid fa-circle text-success ms-1" aria-hidden="true"></i>
+            </div>
+          </div>
 
-            <h5>Waiting Count</h5>
+          <ul id="recent-list" class="list-unstyled recent-list mb-0" aria-live="polite">
+            <li class="recent-placeholder small text-muted">No recent tokens</li>
+          </ul>
 
-            <h1 id="waitingCount" class="text-success">
-              0
-            </h1>
+          <hr>
 
+          <div class="row align-items-center">
+            <div class="col-md-6 text-center mb-3 mb-md-0">
+              <div id="qrcode" class="mx-auto" role="img" aria-label="QR code to generate token"></div>
+              <div class="small text-muted mt-2">Scan to generate a token on mobile</div>
+            </div>
+            <div class="col-md-6">
+              <div class="chart-wrap">
+                <canvas id="sparkChart" height="140" aria-hidden="true"></canvas>
+              </div>
+              <div class="small text-muted mt-2">Tokens timeline</div>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex justify-content-between align-items-center">
+            <div class="small text-muted">Last token: <span id="last-token-time">--</span></div>
+            <div class="text-end">
+              <a class="btn btn-sm btn-outline-light" href="admin.html"><i class="fa-solid fa-shield-halved me-2"
+                  aria-hidden="true"></i>Admin Dashboard</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card glass p-3 mt-4 shadow-sm text-center">
+          <div class="small text-muted">Need help? Contact the support team</div>
+          <div class="d-flex justify-content-center gap-2 mt-2">
+            <a class="btn btn-sm btn-dark" href="#" rel="noopener"><i class="fa-brands fa-discord me-2"
+                aria-hidden="true"></i>Support</a>
+            <a class="btn btn-sm btn-dark" href="#" rel="noopener"><i class="fa-solid fa-book me-2"
+                aria-hidden="true"></i>Docs</a>
           </div>
         </div>
       </div>
+    </section>
+  </main>
 
-      <div class="col-md-4 mb-3">
-        <div class="card shadow">
-          <div class="card-body text-center">
+  <button id="fab-generate" class="fab btn btn-primary shadow-lg" title="Quick generate"><i
+      class="fa-solid fa-ticket-simple" aria-hidden="true"></i></button>
 
-            <h5>Last Token</h5>
-
-            <h1 id="lastToken">
-              0
-            </h1>
-
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <div class="text-center mt-4">
-
-      <button id="generateToken" class="btn btn-success btn-lg">
-        Generate Token
-      </button>
-
-    </div>
-
-    <div class="card shadow mt-4">
-
-      <div class="card-header">
-        Waiting Queue
-      </div>
-
-      <div class="card-body">
-
-        <div id="queueList">
-          No waiting tokens
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
-  <div class="toast-container position-fixed bottom-0 end-0 p-3">
-    <div id="toastMessage" class="toast">
-      <div id="toastText" class="toast-body">
-      </div>
-    </div>
-  </div>
-
+  <!-- Libraries -->
   <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Main Script (centralized) -->
+  <script type="module" src="js/script.js"></script>
 
-  <script src="script.js"></script>
+  <script>
+    // Page-specific small initialization (no socket initialization here)
+    document.addEventListener('DOMContentLoaded', () => {
+      // QR generation (points to root; backend should accept generateToken via socket)
+      if (window.QRCode && document.getElementById('qrcode')) {
+        try {
+          QRCode.toCanvas(document.getElementById('qrcode'), `${location.origin}/`, { width: 160, margin: 0 });
+        } catch (e) { /* ignore */ }
+      }
+      // Live date
+      const dEl = document.getElementById('live-date');
+      if (dEl) dEl.textContent = new Date().toLocaleDateString();
 
+      // FAB quick generate
+      const fab = document.getElementById('fab-generate');
+      const gen = document.getElementById('generate-btn');
+      if (fab && gen) {
+        fab.addEventListener('click', () => gen.click());
+      }
+    });
+  </script>
 </body>
 
 </html>

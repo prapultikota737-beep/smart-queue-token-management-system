@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SmartQueue • Queue</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+
+<body class="admin-page">
+    <div class="d-flex">
+        <aside class="sidebar glass p-3 d-flex flex-column" role="navigation" aria-label="Sidebar">
+            <div class="mb-4 d-flex align-items-center gap-2">
+                <div class="brand-dot" aria-hidden="true"></div>
+                <div>
+                    <div class="fw-bold">SmartQueue</div>
+                    <div class="small text-muted">Admin</div>
+                </div>
+            </div>
+            <ul class="nav nav-pills flex-column gap-1 mb-3" role="menu">
+                <li class="nav-item"><a class="nav-link" href="admin.html"><i class="fa-solid fa-chart-simple me-2"
+                            aria-hidden="true"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link active" href="queue.html"><i class="fa-solid fa-list-check me-2"
+                            aria-hidden="true"></i>Queue</a></li>
+                <li class="nav-item"><a class="nav-link" href="history.html"><i
+                            class="fa-solid fa-clock-rotate-left me-2" aria-hidden="true"></i>History</a></li>
+                <li class="nav-item"><a class="nav-link" href="settings.html"><i class="fa-solid fa-gear me-2"
+                            aria-hidden="true"></i>Settings</a></li>
+            </ul>
+        </aside>
+
+        <main class="flex-fill p-4" role="main">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="mb-0">Queue Management</h3>
+                <div class="d-flex gap-2 align-items-center">
+                    <div id="queue-live-clock" class="text-muted small"></div>
+                    <button id="queue-refresh" class="btn btn-outline-light btn-sm"><i
+                            class="fa-solid fa-arrows-rotate me-2" aria-hidden="true"></i>Refresh</button>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <div class="card glass p-3 h-100">
+                        <div class="small text-muted">Current Token</div>
+                        <div id="current-token" class="h2 mt-2">--</div>
+                        <div class="small text-muted mt-1">Now serving</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card glass p-3 h-100">
+                        <div class="small text-muted">Waiting Customers</div>
+                        <div id="waiting-count" class="h2 mt-2">0</div>
+                        <div class="small text-muted mt-1">In queue</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card glass p-3 h-100">
+                        <div class="small text-muted">Total Generated</div>
+                        <div id="admin-total" class="h2 mt-2">0</div>
+                        <div class="small text-muted mt-1">Today</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card glass p-3 h-100">
+                        <div class="small text-muted">ESP32 Status</div>
+                        <div id="esp32-status" class="h5 mt-2">Waiting</div>
+                        <div class="small text-muted mt-1">Hardware</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card glass p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex gap-2 align-items-center">
+                        <input id="token-search" class="form-control form-control-sm"
+                            placeholder="Search token (number)" style="min-width:230px" aria-label="Search tokens">
+                        <select id="sort-select" class="form-select form-select-sm w-auto" aria-label="Sort tokens">
+                            <option value="asc">Sort: Ascending</option>
+                            <option value="desc">Sort: Descending</option>
+                        </select>
+                        <button id="queue-next" class="btn btn-outline-light btn-sm"><i
+                                class="fa-solid fa-forward-step me-2" aria-hidden="true"></i>Next</button>
+                        <button id="queue-refresh-2" class="btn btn-outline-light btn-sm"><i
+                                class="fa-solid fa-arrows-rotate me-2" aria-hidden="true"></i>Refresh</button>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button id="queue-export" class="btn btn-sm btn-outline-light"><i
+                                class="fa-solid fa-file-export me-2" aria-hidden="true"></i>Export CSV</button>
+                        <button id="queue-reset" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash me-2"
+                                aria-hidden="true"></i>Reset Queue</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive" style="max-height:520px; overflow:auto;">
+                    <table class="table table-borderless align-middle mb-0">
+                        <thead>
+                            <tr class="text-muted small">
+                                <th style="width:140px">Token</th>
+                                <th>Issued</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="queue-table">
+                            <tr>
+                                <td colspan="4" class="small text-muted">No customers in queue</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="card glass p-3">
+                        <h6 class="mb-3">Queue Statistics</h6>
+                        <div class="small text-muted">Queue progress</div>
+                        <div class="progress glass my-2" style="height:12px;">
+                            <div id="queue-progress" class="progress-bar progress-bar-animated bg-gradient"
+                                role="progressbar" style="width:0%"></div>
+                        </div>
+                        <div class="small text-muted">Estimated wait</div>
+                        <div id="estimated-wait" class="h5 mt-1">-- min</div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card glass p-3">
+                        <h6 class="mb-3">Recent Activity</h6>
+                        <ul id="activity-timeline" class="timeline list-unstyled mb-0"
+                            style="max-height:220px;overflow:auto"></ul><canvas id="queueChart" height="120"
+                            class="mt-3"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="mt-4 small text-muted text-center">© <span id="footer-year-queue"></span> SmartQueue</footer>
+        </main>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script type="module" src="js/script.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('footer-year-queue') && (document.getElementById('footer-year-queue').textContent = new Date().getFullYear());
+            const clock = document.getElementById('queue-live-clock');
+            function tick() { if (clock) clock.textContent = new Date().toLocaleTimeString(); }
+            tick(); setInterval(tick, 1000);
+
+            const tokenSearch = document.getElementById('token-search');
+            const sortSelect = document.getElementById('sort-select');
+            tokenSearch?.addEventListener('input', () => {
+                const last = window.SmartQueue && window.SmartQueue.lastUpdate && window.SmartQueue.lastUpdate.payload;
+                if (last) {
+                    // re-render handled centrally by script.js via queueUpdate; we can request refresh
+                    try { window.SmartQueue.socket.emit('requestQueue'); } catch (e) { }
+                }
+            });
+            sortSelect?.addEventListener('change', () => {
+                try { window.SmartQueue.socket.emit('requestQueue'); } catch (e) { }
+            });
+        });
+    </script>
+</body>
+
+</html>

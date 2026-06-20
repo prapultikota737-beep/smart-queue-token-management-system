@@ -1,0 +1,230 @@
+﻿/* style.css - Shared polished styles */
+
+/* Variables */
+:root {
+  --bg-1: #0f1226;
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --muted: #9aa0b4;
+  --accent-a: #6c6cff;
+  --accent-b: #7b3cff;
+  --card-radius: 14px;
+}
+
+/* Global */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  color: #e6eef8;
+  background: linear-gradient(135deg, #070719 0%, #0d0d20 100%);
+}
+
+#animated-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 10% 20%, rgba(78, 63, 255, 0.12), transparent 8%), radial-gradient(ellipse at 80% 80%, rgba(0, 212, 255, 0.06), transparent 10%), linear-gradient(120deg, rgba(27, 20, 45, 0.6), rgba(7, 9, 25, 0.8));
+  filter: blur(30px) saturate(120%);
+  animation: bgShift 12s ease-in-out infinite alternate;
+}
+
+@keyframes bgShift {
+  from {
+    transform: translateY(0) rotate(0);
+  }
+
+  to {
+    transform: translateY(-20px) rotate(2deg);
+  }
+}
+
+/* Glass card */
+.card.glass,
+.glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+  border-radius: var(--card-radius);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 6px 30px rgba(2, 6, 23, 0.6);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+
+/* Brand dot */
+.brand-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+  box-shadow: 0 6px 20px rgba(124, 77, 255, 0.18), inset 0 -4px 8px rgba(255, 255, 255, 0.02);
+}
+
+/* Token card */
+.token-card {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.token-card #current-token {
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #f3f7ff;
+}
+
+/* Buttons */
+.btn-primary {
+  background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
+  border: none;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(100, 80, 255, 0.12);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(100, 80, 255, 0.18);
+}
+
+.btn-outline-light {
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #e6eef8;
+}
+
+/* Progress */
+.progress .bg-gradient {
+  background: linear-gradient(90deg, #66b2ff, #9b6cff);
+}
+
+/* Recent list */
+.recent-list li {
+  padding: .6rem .8rem;
+  border-radius: 10px;
+  margin-bottom: .6rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), rgba(255, 255, 255, 0.00));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* FAB */
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  border-radius: 14px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  min-height: 100vh;
+  border-right: 1px solid rgba(255, 255, 255, 0.03);
+  padding-top: 4rem;
+  gap: 12px;
+}
+
+/* Timeline */
+.timeline li {
+  padding: .6rem 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.02);
+}
+
+/* Table */
+.table td,
+.table th {
+  border-top: none;
+  color: #dce8ff;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(120, 90, 255, 0.18), rgba(110, 100, 255, 0.12));
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Ripple */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple:after {
+  content: "";
+  position: absolute;
+  width: 120%;
+  height: 120%;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transform: scale(0);
+  opacity: 0.18;
+  transition: transform .6s ease, opacity .8s;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.06) 10%, transparent 40%);
+}
+
+.ripple:active:after {
+  transform: scale(1);
+  opacity: 1;
+  transition: 0s;
+}
+
+/* Toast */
+.sq-toast-card {
+  min-width: 220px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px
+}
+
+/* Display page */
+.display-token {
+  font-size: 160px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: #fff;
+  text-shadow: 0 24px 60px rgba(80, 60, 180, 0.18);
+  transition: transform .6s cubic-bezier(.2, .9, .2, 1);
+}
+
+@media (max-width:900px) {
+  .display-token {
+    font-size: 96px;
+  }
+}
+
+/* Accessibility helpers */
+[role="main"] {
+  outline: none
+}
+
+/* Dark-mode helper class (applied via JS) */
+.sq-dark {
+  background: linear-gradient(135deg, #020215 0%, #07071a 100%) !important
+}
+
+/* Small responsive */
+@media (max-width:991px) {
+  .sidebar {
+    display: none;
+  }
+}

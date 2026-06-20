@@ -1,5 +1,7 @@
 {
-  "lastToken": 0,
-  "currentToken": null,
-  "waiting": []
+  "lastToken": 3,
+  "currentToken": 2,
+  "waiting": [
+    3
+  ]
 }
