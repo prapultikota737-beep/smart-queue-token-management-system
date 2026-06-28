@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Track Token • SmartQueue</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+
+  <style>
+    /* Track Page Specific Styles */
+    .track-page {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #070719 0%, #0d0d20 100%);
+    }
+
+    .track-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .track-header {
+      text-align: center;
+      margin-bottom: 32px;
+      padding-top: 20px;
+    }
+
+    .track-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #f3f7ff;
+      margin-bottom: 8px;
+    }
+
+    .track-subtitle {
+      font-size: 0.95rem;
+      color: #94a3b8;
+    }
+
+    /* Live Badge */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(47, 211, 111, 0.1);
+      border: 1px solid rgba(47, 211, 111, 0.3);
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #2fd36f;
+      margin-top: 16px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      background: #2fd36f;
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Main Token Display */
+    .token-main-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      border-radius: 16px;
+      padding: 40px 24px;
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .token-main-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(6, 182, 212, 0.1), transparent 70%);
+      pointer-events: none;
+    }
+
+    .token-label-main {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .token-number-main {
+      font-size: 4rem;
+      font-weight: 900;
+      letter-spacing: 6px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .token-status-main {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #cbd5e1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-badge.waiting {
+      background: rgba(59, 130, 246, 0.1);
+      color: #3b82f6;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .status-badge.serving {
+      background: rgba(251, 146, 60, 0.1);
+      color: #fb923c;
+      border: 1px solid rgba(251, 146, 60, 0.3);
+      animation: pulse-serve 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-serve {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(251, 146, 60, 0); }
+    }
+
+    .status-badge.completed {
+      background: rgba(47, 211, 111, 0.1);
+      color: #2fd36f;
+      border: 1px solid rgba(47, 211, 111, 0.3);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-dot.serving {
+      animation: blink 1s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* Queue Info Grid */
+    .queue-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .queue-info-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .queue-info-card:hover {
+      border-color: rgba(6, 182, 212, 0.2);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.03), rgba(6, 182, 212, 0.01));
+    }
+
+    .queue-info-label {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .queue-info-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #f3f7ff;
+    }
+
+    .queue-info-value.accent {
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .queue-info-subtitle {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    /* Progress Section */
+    .progress-section {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+      border: 1px solid rgba(6, 182, 212, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .progress-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    /* Progress Bar */
+    .progress-bar-custom {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
+    }
+
+    .progress-bar-custom-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #06b6d4);
+      border-radius: 10px;
+      transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .progress-label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .progress-percentage {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #06b6d4;
+    }
+
+    /* Timeline */
+    .timeline-section {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+      border: 1px solid rgba(6, 182, 212, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .timeline-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 16px;
+    }
+
+    .timeline-marker {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.1);
+      border: 2px solid rgba(99, 102, 241, 0.3);
+      color: #6c6cff;
+    }
+
+    .timeline-item.completed .timeline-marker {
+      background: rgba(47, 211, 111, 0.2);
+      border-color: #2fd36f;
+      color: #2fd36f;
+    }
+
+    .timeline-item.current .timeline-marker {
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+    }
+
+    .timeline-content {
+      flex: 1;
+      padding-top: 4px;
+    }
+
+    .timeline-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .timeline-time {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    /* Info Box */
+    .info-box-track {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.05), rgba(59, 130, 246, 0.05));
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .info-box-icon-track {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 182, 212, 0.1);
+      border-radius: 6px;
+      color: #06b6d4;
+      font-size: 0.9rem;
+    }
+
+    .info-box-content-track {
+      flex: 1;
+    }
+
+    .info-box-title-track {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .info-box-text-track {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    /* Action Buttons */
+    .action-buttons-track {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-track {
+      padding: 12px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-track-primary {
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.2);
+    }
+
+    .btn-track-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-track-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+    }
+
+    .btn-track-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* No Token State */
+    .no-token-section {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .no-token-icon {
+      font-size: 3rem;
+      color: #8b5cf6;
+      margin-bottom: 20px;
+      opacity: 0.6;
+    }
+
+    .no-token-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #f3f7ff;
+      margin-bottom: 12px;
+    }
+
+    .no-token-text {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 24px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Loading State */
+    .loading-spinner-track {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top: 2px solid #06b6d4;
+      border-radius: 50%;
+      animation: spin-track 1s linear infinite;
+    }
+
+    @keyframes spin-track {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Animations */
+    .fade-in-track {
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .track-container {
+        padding: 16px;
+      }
+
+      .track-title {
+        font-size: 1.5rem;
+      }
+
+      .token-number-main {
+        font-size: 2.5rem;
+        letter-spacing: 4px;
+      }
+
+      .queue-info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .token-main-card {
+        padding: 32px 20px;
+      }
+
+      .queue-info-value {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="track-page">
+
+  <div id="animated-bg" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar navbar-dark bg-transparent position-fixed w-100 z-top" style="backdrop-filter: blur(8px);">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <span class="fw-bold">SmartQueue</span>
+      </a>
+      <a href="index.html" class="btn btn-sm btn-outline-light">
+        <i class="fa-solid fa-arrow-left me-2"></i>Back
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="track-container py-5" role="main">
+
+    <!-- Header -->
+    <div class="track-header fade-in-track">
+      <h1 class="track-title">Track Your Token</h1>
+      <p class="track-subtitle">Real-time queue tracking and live updates</p>
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        <span>Live Updates</span>
+      </div>
+    </div>
+
+    <!-- Token Found Section -->
+    <section id="tokenFoundSection" style="display: none;">
+
+      <!-- Main Token Display -->
+      <div class="token-main-card fade-in-track" style="animation-delay: 0.1s;">
+        <div class="token-label-main">Your Token</div>
+        <div class="token-number-main" id="trackTokenNumber">--</div>
+        <div class="token-status-main">
+          <span id="trackTokenStatus">--</span>
+        </div>
+      </div>
+
+      <!-- Queue Info Grid -->
+      <div class="queue-info-grid fade-in-track" style="animation-delay: 0.2s;">
+        <div class="queue-info-card">
+          <div class="queue-info-label">Now Serving</div>
+          <div class="queue-info-value" id="trackCurrentToken">--</div>
+          <div class="queue-info-subtitle">Current Counter</div>
+        </div>
+        <div class="queue-info-card">
+          <div class="queue-info-label">Position in Queue</div>
+          <div class="queue-info-value accent" id="trackQueuePosition">--</div>
+          <div class="queue-info-subtitle">Your place</div>
+        </div>
+      </div>
+
+      <!-- Progress Section -->
+      <div class="progress-section fade-in-track" style="animation-delay: 0.3s;">
+        <div class="progress-title">Queue Progress</div>
+        <div class="progress-bar-custom">
+          <div class="progress-bar-custom-fill" id="trackProgressBar" style="width: 0%;"></div>
+        </div>
+        <div class="progress-info">
+          <div class="progress-label">
+            <span id="trackPeopleAhead">0</span> people ahead of you
+          </div>
+          <div class="progress-percentage">
+            <span id="trackWaitTime">-- min</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Info -->
+      <div class="queue-info-grid fade-in-track" style="animation-delay: 0.4s;">
+        <div class="queue-info-card">
+          <div class="queue-info-label">Estimated Wait</div>
+          <div class="queue-info-value" id="trackEstimatedWait">--</div>
+          <div class="queue-info-subtitle">minutes remaining</div>
+        </div>
+        <div class="queue-info-card">
+          <div class="queue-info-label">Last Updated</div>
+          <div class="queue-info-value" style="font-size: 1.25rem;" id="trackLastUpdated">Now</div>
+          <div class="queue-info-subtitle">live status</div>
+        </div>
+      </div>
+
+      <!-- Timeline Section -->
+      <div class="timeline-section fade-in-track" style="animation-delay: 0.5s;">
+        <div class="timeline-title">Journey Status</div>
+        <div class="timeline">
+          <div class="timeline-item completed" id="timelineBooked">
+            <div class="timeline-marker">
+              <i class="fas fa-check" style="font-size: 0.6rem;"></i>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-label">Token Booked</div>
+              <div class="timeline-time" id="timelineBookedTime">Today</div>
+            </div>
+          </div>
+          <div class="timeline-item current" id="timelineWaiting">
+            <div class="timeline-marker">
+              <i class="fas fa-clock" style="font-size: 0.6rem;"></i>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-label">Waiting in Queue</div>
+              <div class="timeline-time" id="timelineWaitingTime">Live</div>
+            </div>
+          </div>
+          <div class="timeline-item" id="timelineServing">
+            <div class="timeline-marker">1</div>
+            <div class="timeline-content">
+              <div class="timeline-label">Your Turn</div>
+              <div class="timeline-time">Coming soon</div>
+            </div>
+          </div>
+          <div class="timeline-item" id="timelineCompleted">
+            <div class="timeline-marker">2</div>
+            <div class="timeline-content">
+              <div class="timeline-label">Service Completed</div>
+              <div class="timeline-time">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Box -->
+      <div class="info-box-track fade-in-track" style="animation-delay: 0.6s;">
+        <div class="info-box-icon-track">
+          <i class="fas fa-lightbulb"></i>
+        </div>
+        <div class="info-box-content-track">
+          <div class="info-box-title-track">Pro Tips</div>
+          <div class="info-box-text-track">
+            • Keep this page open for live updates<br>
+            • You'll be notified when 2 people remain<br>
+            • Save your token number for reference
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons-track fade-in-track" style="animation-delay: 0.7s;">
+        <button id="refreshBtn" class="btn-track btn-track-primary">
+          <i class="fas fa-sync-alt"></i>
+          <span>Refresh Status</span>
+        </button>
+        <a href="index.html" class="btn-track btn-track-secondary">
+          <i class="fas fa-home"></i>
+          <span>Back to Home</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- No Token Section -->
+    <section id="noTokenSection" style="display: none;">
+      <div class="no-token-section">
+        <div class="no-token-icon">
+          <i class="fas fa-inbox"></i>
+        </div>
+        <h2 class="no-token-title">No Token Found</h2>
+        <p class="no-token-text">
+          You don't have an active token. Please book a new token to start tracking.
+        </p>
+        <a href="book.html" class="btn-track btn-track-primary" style="display: inline-flex; text-decoration: none;">
+          <i class="fas fa-ticket-simple"></i>
+          <span>Book a Token</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+  <script type="module" src="js/script.js"></script>
+
+  <script>
+    // Track Page Specific JavaScript
+    (function () {
+      'use strict';
+
+      let socket = null;
+      let autoRefreshInterval = null;
+      let currentToken = null;
+
+      // Wait for Socket.IO
+      const waitForSocket = () => {
+        return new Promise((resolve) => {
+          const interval = setInterval(() => {
+            if (window.SmartQueue && window.SmartQueue.socket) {
+              socket = window.SmartQueue.socket;
+              clearInterval(interval);
+              resolve(socket);
+            }
+          }, 100);
+          
+          setTimeout(() => {
+            clearInterval(interval);
+            if (!socket && typeof io !== 'undefined') {
+              socket = io();
+              resolve(socket);
+            }
+          }, 2000);
+        });
+      };
+
+      // DOM Elements
+      const tokenFoundSection = document.getElementById('tokenFoundSection');
+      const noTokenSection = document.getElementById('noTokenSection');
+      const refreshBtn = document.getElementById('refreshBtn');
+
+      // Update UI with queue data
+      function updateQueueData(payload) {
+        if (!payload) return;
+
+        const currentTokenVal = payload.currentToken || '--';
+        const waitingCount = payload.waitingCount || 0;
+        const lastToken = payload.lastToken || 0;
+
+        // Find position of current token
+        let queuePosition = '--';
+        if (Array.isArray(payload.queueList) && currentToken) {
+          const position = payload.queueList.findIndex(item => {
+            const token = (typeof item === 'object') ? (item.token ?? item.id ?? item.number ?? item.value ?? '') : item;
+            return String(token) === String(currentToken);
+          });
+          if (position >= 0) {
+            queuePosition = (position + 1).toString();
+          } else if (currentToken && String(currentTokenVal) === String(currentToken)) {
+            queuePosition = '1 (Now Serving)';
+          }
+        }
+
+        const estimatedWait = Math.max(0, Math.round(waitingCount * 3));
+
+        // Update elements
+        document.getElementById('trackCurrentToken').textContent = currentTokenVal;
+        document.getElementById('trackQueuePosition').textContent = queuePosition;
+        document.getElementById('trackPeopleAhead').textContent = waitingCount;
+        document.getElementById('trackWaitTime').textContent = `${estimatedWait} min`;
+        document.getElementById('trackEstimatedWait').textContent = `${estimatedWait}`;
+        document.getElementById('trackLastUpdated').textContent = new Date().toLocaleTimeString();
+
+        // Update progress bar
+        if (lastToken > 0) {
+          const served = Math.max(0, lastToken - waitingCount);
+          const percentage = Math.min(100, Math.round((served / lastToken) * 100));
+          document.getElementById('trackProgressBar').style.width = percentage + '%';
+        }
+
+        // Update status
+        const statusElement = document.getElementById('trackTokenStatus');
+        if (String(currentTokenVal) === String(currentToken)) {
+          statusElement.innerHTML = '<span class="status-badge serving"><span class="status-dot serving"></span>Your Turn - Now Serving!</span>';
+          // Update timeline
+          document.getElementById('timelineWaiting').classList.remove('current');
+          document.getElementById('timelineServing').classList.add('current');
+        } else if (waitingCount <= 2) {
+          statusElement.innerHTML = '<span class="status-badge waiting"><span class="status-dot"></span>Almost Your Turn!</span>';
+          // Notification
+          if (window.Notification && Notification.permission === 'granted') {
+            new Notification('SmartQueue', {
+              body: `Your token ${currentToken} is almost up! Only ${waitingCount} people ahead.`,
+              icon: '/favicon.ico'
+            });
+          }
+        } else {
+          statusElement.innerHTML = '<span class="status-badge waiting"><span class="status-dot"></span>Waiting in Queue</span>';
+        }
+      }
+
+      // Handle refresh
+      refreshBtn.addEventListener('click', () => {
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<span class="loading-spinner-track"></span> Updating...';
+
+        if (socket) {
+          socket.emit('requestQueue', () => {
+            setTimeout(() => {
+              refreshBtn.disabled = false;
+              refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> <span>Refresh Status</span>';
+            }, 500);
+          });
+        }
+      });
+
+      // Request notification permission
+      function requestNotificationPermission() {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission();
+        }
+      }
+
+      // Initialize page
+      async function initTrackPage() {
+        // Get token from session storage or URL
+        currentToken = sessionStorage.getItem('customerToken');
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlToken = urlParams.get('token');
+        
+        if (urlToken) {
+          currentToken = urlToken;
+          sessionStorage.setItem('customerToken', urlToken);
+        }
+
+        if (!currentToken) {
+          // No token found
+          noTokenSection.style.display = 'block';
+          return;
+        }
+
+        // Token found, show tracking
+        document.getElementById('trackTokenNumber').textContent = currentToken;
+        tokenFoundSection.style.display = 'block';
+
+        // Initialize socket
+        if (!socket) {
+          await waitForSocket();
+        }
+
+        if (socket) {
+          // Request initial queue state
+          socket.emit('requestQueue', () => {
+            // Initial state requested
+          });
+
+          // Listen for queue updates
+          socket.on('queueUpdate', (payload) => {
+            updateQueueData(payload);
+          });
+
+          // Auto refresh every 3 seconds
+          if (!autoRefreshInterval) {
+            autoRefreshInterval = setInterval(() => {
+              socket.emit('requestQueue', () => {
+                // Silent refresh
+              });
+            }, 3000);
+          }
+        }
+
+        // Set up timeline
+        const now = new Date();
+        document.getElementById('timelineBookedTime').textContent = now.toLocaleTimeString();
+        document.getElementById('timelineWaitingTime').textContent = 'In Progress';
+
+        requestNotificationPermission();
+      }
+
+      // Clean up on unload
+      window.addEventListener('beforeunload', () => {
+        if (autoRefreshInterval) {
+          clearInterval(autoRefreshInterval);
+        }
+      });
+
+      // Initialize
+      document.addEventListener('DOMContentLoaded', () => {
+        if (window.AOS) {
+          AOS.init({ duration: 600, once: true });
+        }
+
+        initTrackPage().catch((err) => {
+          console.error('Track page initialization error:', err);
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
